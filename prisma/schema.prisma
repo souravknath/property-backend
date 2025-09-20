@@ -1,0 +1,75 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String
+  name      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  // Relation to properties
+  properties Property[]
+}
+
+model PropertyType {
+  id          Int      @id @default(autoincrement())
+  name        String   @unique  // "Flat", "House", "Plot", "Commercial", "Villa"
+  description String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  // Relations
+  properties Property[]
+}
+
+model PropertyCategory {
+  id          Int      @id @default(autoincrement())
+  name        String   @unique  // "Buy", "Rent", "Commercial"
+  description String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  // Relations
+  properties Property[]
+}
+
+model Property {
+  id          Int      @id @default(autoincrement())
+  title       String
+  description String?
+  price       Decimal
+  location    String
+  bedrooms    Int?
+  bathrooms   Int?
+  area        Decimal?
+  imageUrl    String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  // Relations
+  userId      Int
+  user        User     @relation(fields: [userId], references: [id])
+  
+  typeId      Int
+  type        PropertyType @relation(fields: [typeId], references: [id])
+  
+  categoryId  Int
+  category    PropertyCategory @relation(fields: [categoryId], references: [id])
+}
